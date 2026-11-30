@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Corzatt.Challenge",
+  "solution_module": "Corzatt.MarkingHexagon",
+  "theorem_names": ["Corzatt.not_corzattConjecture"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

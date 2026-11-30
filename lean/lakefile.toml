@@ -1,0 +1,11 @@
+name = "corzatt"
+version = "0.1.0"
+defaultTargets = ["Corzatt"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "b9019de30e89f6ddb0618276c60c4c0c17dc8839"
+
+[[lean_lib]]
+name = "Corzatt"
