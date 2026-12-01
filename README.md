@@ -1,4 +1,4 @@
-Python code and Lean proof accompanying our forthcoming arXiv paper *A solution
+Python code and Lean proof accompanying our forthcoming preprint *An answer
 to Corzatt’s four-slope conjecture*.
 
 Run `python3 verify.py` (Python 3.10+) to find the unique minimum cover of each
