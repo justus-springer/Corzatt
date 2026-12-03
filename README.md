@@ -1,5 +1,6 @@
-Python code and Lean proof accompanying our forthcoming preprint *An answer
-to Corzatt’s four-slope conjecture*.
+This repository hosts Python code and a Lean proof accompanying the preprint
+[*An answer to Corzatt’s four-slope conjecture*](paper/paper.pdf) by
+[Justus Springer](https://github.com/justus-springer) and [Marco Ghirlanda](https://github.com/marco-ghirlanda).
 
 Run `python3 verify.py` (Python 3.10+) to find the unique minimum cover of each
 of the [twelve counterexamples](counterexamples.json) and count its slopes.

@@ -1,0 +1,176 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amssymb,capt-of,tikz}
+\usepackage[hidelinks]{hyperref}
+
+\urlstyle{same}
+
+\hypersetup{pdftitle={An answer to Corzatt's four-slope conjecture},
+  pdfauthor={Marco Ghirlanda and Justus Springer}}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+
+\DeclareMathOperator{\conv}{conv}
+
+\title{An answer to Corzatt's four-slope conjecture}
+\author{Marco Ghirlanda}
+\author{Justus Springer}
+\thanks{Marco Ghirlanda, Universit\"at T\"ubingen,
+  \href{mailto:marco.ghirlanda@uni-tuebingen.de}{\nolinkurl{marco.ghirlanda@uni-tuebingen.de}}.}
+\thanks{Justus Springer, Imperial College London,
+  \href{mailto:j.springer@imperial.ac.uk}{\nolinkurl{j.springer@imperial.ac.uk}}.}
+\date{}
+\raggedbottom
+
+\begin{document}
+\begin{abstract}
+    We give twelve examples of convex lattice polygons whose unique minimum
+    line cover consists of lines with five distinct slopes, disproving a
+    long-standing conjecture by Corzatt. A verification script and formal Lean
+    proof are available. We conjecture that these twelve are the only examples
+    where five slopes are needed.
+\end{abstract}
+\maketitle
+
+
+By a \emph{lattice polygon} $P \subseteq \R^2$, we mean the convex hull of
+finitely many points with integral coordinates. A \emph{line cover} of $P$ is a
+finite set of real affine lines in $\R^2$ whose union contains $P \cap \Z^2$.
+Denote by $m(P)$ the minimum size of a line cover of \( P \) and by $s(P)$ the
+minimal number of distinct slopes featured in a line cover of size $m(P)$. In
+1974, Corzatt conjectured the following:
+
+\begin{conjecture}[Corzatt {\cite[pp.~33,60]{Cor74}}]
+    \label{cnj:corzatt}
+    \( s(P) \leq 4 \) for all lattice polygons \( P \).
+\end{conjecture}
+
+The conjecture is a discrete analogue of Bang's plank theorem \cite{Bang}.
+B\'ar\'any and F\"uredi relate Corzatt's conjecture to the directions of lattice
+diameters \cite[\S2]{BF}, see also \cite{alarcon1995}. Corzatt's conjecture
+furthermore appears in Brass, Moser and Pach's book \cite[\S10.2]{BMP}, in
+Bezdek's book \cite[\S4.3]{Bez10}, in Verreault's survey \cite[\S4.4.1]{Ver},
+and in Snellman's discussion of lattice-line coverings \cite[\S5]{Sne}.
+
+\begin{theorem}
+    \label{thm:twelve_counterexamples}
+    All twelve polygons drawn in Figure~\ref{fig:atlas} have \( s(P) = 5 \). In
+    particular, Conjecture~\ref{cnj:corzatt} is false.
+\end{theorem}
+
+\begin{proof}
+    Given a lattice polygon $P$ and a positive integer $k$, we use the following
+    recursive procedure to produce all line covers of size \( k \). Set $S := P
+    \cap \Z^2$. Determine all lines $L$ containing at least $\vert S \vert / k$
+    points. If there is no such $L$ then \( P \) admits no cover of size \( k
+    \). Otherwise, proceed recursively with $S \setminus L$ and \( k - 1 \).
+
+    Running this algorithm on \( k = 1, 2, \dots m(P) \), we find in particular
+    all minimum line covers. For each of the twelve polygons, the algorithm
+    finds a unique minimum line cover with five distinct slopes. A Python
+    implementation and a Lean disproof of Conjecture~\ref{cnj:corzatt} are
+    available online.\footnote{\url{https://github.com/justus-springer/Corzatt}}
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begingroup
+\pgfdeclareplotmark{vertex}{\pgfpathcircle{\pgfpointorigin}{1.5pt}\pgfusepath{fill}}
+\newcommand{\atlaspanel}[5]{%
+  \begin{tikzpicture}[x=3.0mm,y=3.0mm,baseline=(current bounding box.south)]
+    \path[use as bounding box] ({#2-6.25},-2.2) rectangle ({#2+6.25},12.4);
+    \path[fill=black!4,draw=black!65,line width=.45pt] plot coordinates {#3} -- cycle;
+    \begin{scope}
+      \clip plot coordinates {#3} -- cycle;
+      \foreach \a/\b/\c/\i in {#5}{
+        \ifnum\b=0
+          \draw[atlasslope\i] ({\c/\a},-1)--({\c/\a},13);
+        \else
+          \draw[atlasslope\i] (-1,{(\c+\a)/\b})--(13,{(\c-13*\a)/\b});
+        \fi}
+    \end{scope}
+    \foreach \lo/\hi [count=\y from 0] in {#4}{
+      \foreach \x in {\lo,...,\hi} {\fill (\x,\y) circle[radius=1pt];}}
+    \path plot[only marks,mark=vertex] coordinates {#3};
+    \node[anchor=north,inner sep=1pt,font=\small] at (#2,-.55) {#1};
+  \end{tikzpicture}}
+\tikzset{atlasslope0/.style={draw=blue!65!black,line width=.72pt},
+         atlasslope1/.style={draw=orange!85!black,line width=.72pt},
+         atlasslope2/.style={draw=green!48!black,line width=.72pt},
+         atlasslope3/.style={draw=violet!80!black,line width=.72pt},
+         atlasslope4/.style={draw=red!68!black,line width=.72pt}}
+\noindent\makebox[\linewidth][c]{%
+\atlaspanel{\((8,35)\)}{4}{(0,3) (1,2) (5,0) (6,0) (8,7) (8,8)}
+  {5/6,3/6,1/6,0/6,2/7,4/7,5/7,7/8,8/8}
+  {1/-2/-6/0,1/-2/-5/0,1/-1/0/1,1/-1/2/1,1/0/5/2,1/0/6/2,1/-3/-5/3,1/1/5/4}\hfill%
+\atlaspanel{\((8,35)\)}{4.5}{(0,8) (3,3) (5,0) (6,1) (9,5) (1,8)}
+  {5/5,5/6,4/6,3/7,3/8,2/9,2/6,1/3,0/1}
+  {0/1/3/0,0/1/5/0,1/0/5/1,1/0/6/1,1/2/15/2,1/2/16/2,2/1/10/3,3/1/16/4}\hfill%
+\atlaspanel{\((10,54)\)}{5.5}{(0,0) (11,3) (11,4) (9,9) (8,11)}
+  {0/0,1/3,2/7,3/11,3/11,4/10,5/10,6/9,6/9,7/9,8/8,8/8}
+  {0/1/2/0,0/1/3/0,0/1/4/0,0/1/5/0,0/1/6/0,0/1/8/0,1/-1/0/1,1/0/8/2,2/-1/5/3,6/-7/5/4}\hfill%
+\atlaspanel{\((11,61)\)}{5.5}{(0,0) (1,0) (8,2) (11,3) (11,4) (7,11) (6,10)}
+  {0/1,1/4,2/8,2/11,3/11,3/10,4/9,5/9,5/8,6/8,6/7,7/7}
+  {0/1/1/0,0/1/3/0,0/1/4/0,0/1/5/0,1/0/5/1,1/0/6/1,1/0/7/1,1/0/8/1,1/-1/2/2,2/-3/0/3,2/-1/2/4}}%
+\par
+\noindent\makebox[\linewidth][c]{%
+\atlaspanel{\((11,62)\)}{5.5}{(0,0) (1,0) (5,1) (11,3) (11,4) (7,11) (6,10)}
+  {0/1,1/5,2/8,2/11,3/11,3/10,4/9,5/9,5/8,6/8,6/7,7/7}
+  {0/1/1/0,0/1/3/0,0/1/4/0,0/1/5/0,1/0/5/1,1/0/6/1,1/0/7/1,1/0/8/1,1/-1/2/2,2/-3/0/3,2/-1/2/4}\hfill%
+\atlaspanel{\((11,63)\)}{5.5}{(0,0) (2,0) (11,3) (11,4) (7,11) (6,10)}
+  {0/2,1/5,2/8,2/11,3/11,3/10,4/9,5/9,5/8,6/8,6/7,7/7}
+  {0/1/1/0,0/1/3/0,0/1/4/0,0/1/5/0,1/0/5/1,1/0/6/1,1/0/7/1,1/0/8/1,1/-1/2/2,2/-3/0/3,2/-1/2/4}\hfill%
+\atlaspanel{\((11,63)\)}{5.5}{(0,0) (1,0) (6,1) (11,3) (11,4) (7,11) (6,10)}
+  {0/1,1/6,2/8,2/11,3/11,3/10,4/9,5/9,5/8,6/8,6/7,7/7}
+  {0/1/1/0,0/1/3/0,0/1/4/0,0/1/5/0,1/0/5/1,1/0/6/1,1/0/7/1,1/0/8/1,1/-1/2/2,2/-3/0/3,2/-1/2/4}\hfill%
+\atlaspanel{\((11,64)\)}{5.5}{(0,0) (2,0) (6,1) (11,3) (11,4) (7,11) (6,10)}
+  {0/2,1/6,2/8,2/11,3/11,3/10,4/9,5/9,5/8,6/8,6/7,7/7}
+  {0/1/1/0,0/1/3/0,0/1/4/0,0/1/5/0,1/0/5/1,1/0/6/1,1/0/7/1,1/0/8/1,1/-1/2/2,2/-3/0/3,2/-1/2/4}}%
+\par
+\noindent\makebox[\linewidth][c]{%
+\atlaspanel{\((11,63)\)}{5.5}{(0,0) (11,3) (11,4) (9,9) (8,11) (7,11) (1,2)}
+  {0/0,1/3,1/7,2/11,3/11,3/10,4/10,5/9,5/9,6/9,7/8,7/8}
+  {0/1/2/0,0/1/3/0,0/1/4/0,0/1/5/0,0/1/6/0,0/1/8/0,2/-1/3/1,2/-1/5/1,1/-1/0/2,1/0/8/3,3/2/41/4}\hfill%
+\atlaspanel{\((11,64)\)}{5.5}{(0,0) (11,3) (11,4) (9,9) (8,11) (7,11) (2,4)}
+  {0/0,1/3,1/7,2/11,2/11,3/10,4/10,5/9,5/9,6/9,7/8,7/8}
+  {0/1/2/0,0/1/3/0,0/1/4/0,0/1/5/0,0/1/6/0,0/1/8/0,2/-1/3/1,2/-1/5/1,1/-1/0/2,1/0/8/3,3/2/41/4}\hfill%
+\atlaspanel{\((11,64)\)}{5.5}{(0,0) (11,3) (11,4) (8,12) (7,11) (1,2)}
+  {0/0,1/3,1/7,2/11,3/11,3/10,4/10,5/9,5/9,6/9,7/8,7/8,8/8}
+  {0/1/2/0,0/1/3/0,0/1/4/0,0/1/5/0,0/1/6/0,0/1/8/0,2/-1/3/1,2/-1/5/1,1/-1/0/2,1/0/8/3,3/2/41/4}\hfill%
+\atlaspanel{\((11,65)\)}{5.5}{(0,0) (11,3) (11,4) (8,12) (7,11) (2,4)}
+  {0/0,1/3,1/7,2/11,2/11,3/10,4/10,5/9,5/9,6/9,7/8,7/8,8/8}
+  {0/1/2/0,0/1/3/0,0/1/4/0,0/1/5/0,0/1/6/0,0/1/8/0,2/-1/3/1,2/-1/5/1,1/-1/0/2,1/0/8/3,3/2/41/4}}%
+\par
+\endgroup
+\caption{The twelve polygons and their unique minimum covers. The pair below
+each polygon gives its minimum cover size and its number of lattice points.}
+\label{fig:atlas}
+\end{figure}
+
+Our computational search showed that any counterexample beyond these twelve must
+have \( m(P) > 17 \) and \( |P \cap \Z^2| > 120 \). This suggests two conjectures.
+
+\begin{conjecture}\label{conj:five}
+    \( s(P) \leq 5 \) for all lattice polygons \( P \).
+\end{conjecture}
+
+\begin{conjecture}\label{conj:twelve}
+    Up to affine unimodular equivalence, the twelve polygons in
+    Figure~\ref{fig:atlas} are the only lattice polygons with \( s(P) > 4 \).
+\end{conjecture}
+
+Conjecture~\ref{conj:twelve} implies Conjecture~\ref{conj:five}. Even the
+existence of an absolute upper bound on \(s(P)\), asked already by Corzatt
+\cite[p. 63]{Cor74}, remains open.
+
+\bibliographystyle{abbrvurl}
+\bibliography{paper}
+\end{document}
